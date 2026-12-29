@@ -1,0 +1,19 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+network = "fortitude"
+
+[[profile.default.external_compilers]]
+id = "forlica"
+command = "forlica-foundry-adapter"
+roots = ["src", "test"]
+
+[profile.default.external_compilers.settings]
+compiler = "forc"
+target = "wasm32-wasip2"
+storage = "slots"
+
+[rpc_endpoints]
+maranaia = "https://rpc.testnet-maranaia.fortitude.grexie.com"
+local = "http://127.0.0.1:8545"

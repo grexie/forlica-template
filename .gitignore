@@ -1,0 +1,6 @@
+# Compiler files
+cache/
+out/
+
+# Local Fortitude devnet state
+.fortitude-dev/
