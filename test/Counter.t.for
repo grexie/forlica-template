@@ -13,10 +13,12 @@ interface ICounter {
 
 contract CounterTest is FortTest {
     ICounter internal counter;
+    tag32 internal counterAddr;
 
     function setUp() external {
         bytes memory initArgs = abi.encodePacked(uint256(41));
         tag32 deployed = vm.deployArtifact("Counter", initArgs);
+        counterAddr = deployed;
         counter = ICounter(deployed);
     }
 
@@ -31,6 +33,15 @@ contract CounterTest is FortTest {
         counter.setNumber(99);
         assertEq(counter.getNumber(), 99);
         assertEqTag(counter.lastCaller(), alice);
+    }
+
+    function testPrankWalletContractScoped() external {
+        bytes32 aliceSeed = bytes32(0x4242424242424242424242424242424242424242424242424242424242424242);
+        tag32 expectedTag = vm.deriveCallerTag(aliceSeed, counterAddr);
+        vm.prankWallet(aliceSeed);
+        counter.setNumber(77);
+        assertEq(counter.getNumber(), 77);
+        assertEqTag(counter.lastCaller(), expectedTag);
     }
 
     function testFortitudeCheatcodes() external {

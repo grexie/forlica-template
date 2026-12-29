@@ -15,5 +15,6 @@ target = "wasm32-wasip2"
 storage = "slots"
 
 [rpc_endpoints]
+mainnet = "https://rpc.mainnet.fortitude.grexie.com"
 maranaia = "https://rpc.testnet-maranaia.fortitude.grexie.com"
 local = "http://127.0.0.1:8545"
