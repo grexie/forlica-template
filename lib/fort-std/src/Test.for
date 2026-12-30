@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-pragma forlica ^0.8.4;
+pragma forlica ^0.8.7;
 
 /// Fortitude Foundry Cheatcode VM interface intercepted at the canonical 32-byte
 /// Fortitude-native `FORT_VM_ADDRESS` (`SHA3-256("fort:foundry:vm:v1:")` =

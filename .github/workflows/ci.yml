@@ -1,0 +1,64 @@
+name: Forlica Template CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ci:
+    name: Forlica Template Build & Test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout forlica-template
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          path: forlica-template
+
+      - name: Checkout grexie/fortitude for forc
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: grexie/fortitude
+          path: fort
+
+      - name: Checkout grexie/foundry-fortitude for forge & forlica-foundry-adapter
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: grexie/foundry-fortitude
+          path: foundry-fortitude
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          targets: wasm32-wasip2
+
+      - name: Install Foundry toolchain baseline
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            fort
+            foundry-fortitude
+
+      - name: Build forc, forge & forlica-foundry-adapter
+        run: |
+          cargo build --locked --release --manifest-path fort/Cargo.toml -p forc
+          cargo build --locked --release --manifest-path foundry-fortitude/Cargo.toml -p forge -p foundry-fortitude
+          echo "$GITHUB_WORKSPACE/fort/target/release" >> "$GITHUB_PATH"
+          echo "$GITHUB_WORKSPACE/foundry-fortitude/target/release" >> "$GITHUB_PATH"
+
+      - name: Build and test template contracts
+        working-directory: forlica-template
+        run: |
+          forge build
+          forge test

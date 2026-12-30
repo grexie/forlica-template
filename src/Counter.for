@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-pragma forlica ^0.8.4;
+pragma forlica ^0.8.7;
 
 /// Minimal Forlica counter contract compiled to deterministic WASI Preview 2 (`wasm32-wasip2`).
 contract Counter {
@@ -24,7 +24,30 @@ contract Counter {
         lastCaller = msg.sender;
     }
 
+    function decrement() external {
+        require(number > 0, "Counter: underflow");
+        number -= 1;
+        lastCaller = msg.sender;
+    }
+
     function getNumber() external view returns (uint256) {
         return number;
+    }
+
+    /// Accepts attached shielded FORT into FIP-115 Mode A contract custody.
+    function depositCustody() external returns (uint128) {
+        return custody.accept();
+    }
+
+    /// Returns `(total, reserved, free)` FIP-115 Mode A custody balances.
+    function custodyBalances() external view returns (uint128, uint128, uint128) {
+        return custody.balances();
+    }
+
+    /// Schedules a FIP-117 deferred increment at `block.timestamp + delayMs`.
+    function scheduleIncrement(uint64 delayMs) external {
+        defer(block.timestamp + delayMs, 300000) {
+            this.number += 1;
+        }
     }
 }

@@ -11,6 +11,8 @@ roots = ["src", "test"]
 
 [profile.default.external_compilers.settings]
 compiler = "forc"
+# Pin the `forc` binary SHA-256 digest for reproducible builds (`0.8.7+`):
+# compiler_sha256 = "<64-char lowercase hex sha256>"
 target = "wasm32-wasip2"
 storage = "slots"
 

@@ -1,6 +1,8 @@
 # Forlica Foundry Project
 
-Built for [Fortitude](https://fortitude.grexie.com) using [`foundry-fortitude`](https://github.com/grexie/foundry-fortitude) and `forc`.
+Built for [Fortitude](https://fortitude.grexie.com) (`v0.9.0`, Protocol `V17`) using [`foundry-fortitude`](https://github.com/grexie/foundry-fortitude) and `forc` (`^0.8.7`).
+
+Includes starter examples for `expectRevert`, `FIP-115` Mode A custody, `FIP-117` deferred execution, and `FIP-118` (`forts3:` / `ML-KEM-1024`). Pin `compiler_sha256` in `foundry.toml` for reproducible Fortscan verification.
 
 ## Quickstart
 
@@ -8,13 +10,13 @@ Built for [Fortitude](https://fortitude.grexie.com) using [`foundry-fortitude`](
 # Build Forlica (.for) contracts into WASI Preview 2 (.wasm) artifacts
 forge build
 
-# Run native Forlica tests & fuzzing with Fortitude cheatcodes
+# Run native Forlica tests & fuzzing with Fortitude cheatcodes (FIP-115, FIP-117, expectRevert)
 forge test --network fortitude
 
 # Format .for files
 forge fmt
 
-# Start a local Fortitude simulation devnet (exposes `"simulation": true` in `/status`)
+# Start a local Fortitude simulation devnet (Protocol V17, `"simulation": true` in `/status`)
 anvil --network fortitude
 
 # Deploy to Maranaia Testnet (Chain 4314)
