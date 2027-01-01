@@ -1,8 +1,8 @@
 # Forlica Foundry Project
 
-Built for [Fortitude](https://fortitude.grexie.com) (`v0.9.0`, Protocol `V17`) using [`foundry-fortitude`](https://github.com/grexie/foundry-fortitude) and `forc` (`^0.8.7`).
+Built for [Fortitude](https://fortitude.grexie.com) (`v0.9.2`, Protocol `V17`) using [`foundry-fortitude`](https://github.com/grexie/foundry-fortitude) and `forc` (`^0.8.7`).
 
-Includes starter examples for `expectRevert`, `FIP-115` Mode A custody, `FIP-117` deferred execution, and `FIP-118` (`forts3:` / `ML-KEM-1024`). Pin `compiler_sha256` in `foundry.toml` for reproducible Fortscan verification.
+Includes starter examples for `expectRevert`, `FIP-115` Mode A custody, `FIP-117` deferred execution, wallet-scoped `prankWallet`, Fortitude cheatcodes, and fuzzing. Pin `compiler_sha256` in `foundry.toml` for reproducible Fortscan verification.
 
 ## Quickstart
 
