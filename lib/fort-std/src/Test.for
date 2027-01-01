@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-pragma forlica ^0.8.7;
+pragma forlica ^0.9.0;
 
 /// Fortitude Foundry Cheatcode VM interface intercepted at the canonical 32-byte
 /// Fortitude-native `FORT_VM_ADDRESS` (`SHA3-256("fort:foundry:vm:v1:")` =
 /// `0x0b5579d431c734a07adc70517876916bdfdf36ed1b1fd48c09514f4e41dc24a8`).
 interface IVm {
     /// Credits `amount` of shielded FORT to `account` in the local test VM.
-    function dealShielded(tag32 account, uint256 amount) external;
+    function dealShielded(address account, uint256 amount) external;
 
     /// Returns the test VM shielded FORT balance of `account`.
-    function shieldedBalance(tag32 account) external view returns (uint256);
+    function shieldedBalance(address account) external view returns (uint256);
 
     /// Contract-scoped wallet prank for the next external call: derives a distinct
     /// KoalaBear Poseidon2 `caller-tag` bound to the target contract address from `seed`.
@@ -22,17 +22,21 @@ interface IVm {
     /// Clears persistent contract-scoped wallet prank.
     function stopPrankWallet() external;
 
-    /// Derives the deterministic contract-scoped `tag32` for wallet `seed` on `targetContract`.
-    function deriveCallerTag(bytes32 seed, tag32 targetContract) external view returns (tag32);
+    /// Derives the deterministic 40-byte contract-and-chain-bound `tag40` (`ft1...` Base36)
+    /// for wallet `seed` on `targetContract`.
+    function deriveCallerTag40(bytes32 seed, address targetContract) external view returns (bytes40);
+
+    /// Derives the raw 32-byte contract-scoped caller tag for wallet `seed` on `targetContract`.
+    function deriveCallerTag(bytes32 seed, address targetContract) external view returns (bytes32);
 
     /// Low-level single-call override of `msg.sender` (`caller-tag`).
     /// For multi-contract flows, prefer `prankWallet` / `startPrankWallet` so each contract
-    /// observes its own contract-scoped pseudonym.
-    function prankCallerTag(tag32 tag) external;
+    /// observes its own contract-scoped `tag40` pseudonym.
+    function prankCallerTag(bytes32 tag) external;
 
     /// Persistent low-level `caller-tag` override scoped to a single target contract.
     /// Reusing the same raw tag across different contracts errors; use `startPrankWallet`.
-    function startPrankCallerTag(tag32 tag) external;
+    function startPrankCallerTag(bytes32 tag) external;
 
     /// Clears persistent `caller-tag` override.
     function stopPrankCallerTag() external;
@@ -71,10 +75,10 @@ interface IVm {
     function attachShieldedValue(uint256 amount) external;
 
     /// Enables FIP-103 gas sponsorship funded by `sponsor`.
-    function sponsorGas(tag32 sponsor) external;
+    function sponsorGas(address sponsor) external;
 
-    /// Returns the currently active FIP-103 gas sponsor tag.
-    function activeGasSponsor() external view returns (tag32);
+    /// Returns the currently active FIP-103 gas sponsor address.
+    function activeGasSponsor() external view returns (address);
 
     /// Asserts that the deterministic post-test state root equals `expectedRoot`.
     function expectStateRoot(bytes32 expectedRoot) external;
@@ -89,13 +93,13 @@ interface IVm {
     function expectRevertWithReason(string reason) external;
 
     /// Deploys a compiled project artifact by contract name and optional FIP-4 init args.
-    function deployArtifact(string artifactName, bytes initArgs) external returns (tag32);
+    function deployArtifact(string artifactName, bytes initArgs) external returns (address);
 }
 
 /// Base contract for Forlica Foundry tests (`forge test --network fortitude`).
 abstract contract FortTest {
     /// Canonical 32-byte Fortitude-native cheatcode address: `SHA3-256("fort:foundry:vm:v1:")`.
-    tag32 internal constant VM_ADDRESS = tag32(0x0b5579d431c734a07adc70517876916bdfdf36ed1b1fd48c09514f4e41dc24a8);
+    address internal constant VM_ADDRESS = address(0x0b5579d431c734a07adc70517876916bdfdf36ed1b1fd48c09514f4e41dc24a8);
     IVm internal vm;
 
     constructor() {
@@ -108,6 +112,14 @@ abstract contract FortTest {
 
     function assertEq(uint256 a, uint256 b) internal pure {
         require(a == b, "assertEq(uint256) failed");
+    }
+
+    function assertEqAddr(address a, address b) internal pure {
+        require(a == b, "assertEqAddr(address) failed");
+    }
+
+    function assertEqTag40(bytes40 a, bytes40 b) internal pure {
+        require(a == b, "assertEqTag40(bytes40) failed");
     }
 
     function assertEqTag(tag32 a, tag32 b) internal pure {

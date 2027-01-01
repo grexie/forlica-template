@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-pragma forlica ^0.8.7;
+pragma forlica ^0.9.0;
 
 /// Minimal Forlica counter contract compiled to deterministic WASI Preview 2 (`wasm32-wasip2`).
 contract Counter {
     uint256 public number;
-    tag32 public lastCaller;
+    tag40 public lastCaller;
 
-    event NumberSet(uint256 newNumber, tag32 caller);
+    event NumberSet(uint256 newNumber, tag40 caller);
 
     constructor(uint256 initial) {
         number = initial;

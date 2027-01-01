@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-pragma forlica ^0.8.7;
+pragma forlica ^0.9.0;
 
 import "../lib/fort-std/src/Test.for";
 import "../src/Counter.for";
@@ -9,7 +9,7 @@ interface ICounter {
     function increment() external;
     function decrement() external;
     function getNumber() external view returns (uint256);
-    function lastCaller() external view returns (tag32);
+    function lastCaller() external view returns (tag40);
     function depositCustody() external returns (uint128);
     function custodyBalances() external view returns (uint128, uint128, uint128);
     function scheduleIncrement(uint64 delayMs) external;
@@ -17,11 +17,11 @@ interface ICounter {
 
 contract CounterTest is FortTest {
     ICounter internal counter;
-    tag32 internal counterAddr;
+    address internal counterAddr;
 
     function setUp() external {
         bytes memory initArgs = abi.encodePacked(uint256(41));
-        tag32 deployed = vm.deployArtifact("Counter", initArgs);
+        address deployed = vm.deployArtifact("Counter", initArgs);
         counterAddr = deployed;
         counter = ICounter(deployed);
     }
@@ -39,20 +39,21 @@ contract CounterTest is FortTest {
     }
 
     function testPrankCallerTag() external {
-        tag32 alice = tag32(0x1111111111111111111111111111111111111111111111111111111111111111);
-        vm.prankCallerTag(alice);
+        bytes32 aliceRaw = bytes32(0x1111111111111111111111111111111111111111111111111111111111111111);
+        bytes40 expected = tag40.forContract(aliceRaw, counterAddr);
+        vm.prankCallerTag(aliceRaw);
         counter.setNumber(99);
         assertEq(counter.getNumber(), 99);
-        assertEqTag(counter.lastCaller(), alice);
+        assertEqTag40(counter.lastCaller(), expected);
     }
 
     function testPrankWalletContractScoped() external {
         bytes32 aliceSeed = bytes32(0x4242424242424242424242424242424242424242424242424242424242424242);
-        tag32 expectedTag = vm.deriveCallerTag(aliceSeed, counterAddr);
+        bytes40 expectedTag = vm.deriveCallerTag40(aliceSeed, counterAddr);
         vm.prankWallet(aliceSeed);
         counter.setNumber(77);
         assertEq(counter.getNumber(), 77);
-        assertEqTag(counter.lastCaller(), expectedTag);
+        assertEqTag40(counter.lastCaller(), expectedTag);
     }
 
     function testFip115CustodyDeposit() external {
@@ -75,15 +76,15 @@ contract CounterTest is FortTest {
     }
 
     function testFortitudeCheatcodes() external {
-        tag32 alice = tag32(0x1111111111111111111111111111111111111111111111111111111111111111);
-        tag32 sponsor = tag32(0x2222222222222222222222222222222222222222222222222222222222222222);
+        address alice = address(0x1111111111111111111111111111111111111111111111111111111111111111);
+        address sponsor = address(0x2222222222222222222222222222222222222222222222222222222222222222);
         bytes32 nf = bytes32(0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);
 
         vm.dealShielded(alice, 1000);
         assertEq(vm.shieldedBalance(alice), 1000);
 
         vm.sponsorGas(sponsor);
-        assertEqTag(vm.activeGasSponsor(), sponsor);
+        assertEqAddr(vm.activeGasSponsor(), sponsor);
 
         vm.advanceEpoch(2);
         assertEq(uint256(vm.currentEpoch()), 2);
